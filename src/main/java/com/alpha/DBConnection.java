@@ -6,49 +6,32 @@ import java.sql.SQLException;
 
 public class DBConnection {
 
-    public Connection getConnection() {
+    private static final String DB_URL = "jdbc:postgresql://localhost:5432/push_down";
+    private static final String DB_USER = "push_down_user";
+    private static final String DB_PASSWORD = "12345678";
+
+    static {
         try {
-
-            String jdbcUrl = "jdbc:postgresql://localhost:5432/push_down";
-            String user = "push_down_user";
-            String password = "12345678";
-
-            // String jdbcUrl = "jdbc:postgresql://localhost:5432/push_down";
-            // String user = "postgres";
-            // String password = "Alpha 263035";
-
-            return DriverManager.getConnection(jdbcUrl, user, password);
-        } catch (SQLException e) {
-            throw new RuntimeException("Erreur de connexion à la base de données: " + e.getMessage(), e);
+            Class.forName("org.postgresql.Driver");
+            System.out.println("✅ Driver PostgreSQL chargé");
+        } catch (ClassNotFoundException e) {
+            System.err.println("❌ Driver PostgreSQL non trouvé!");
         }
+    }
+
+    public Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
     }
 
     public void closeConnection(Connection connection) {
         if (connection != null) {
             try {
-                connection.close();
-                System.out.println("Connexion fermée avec succès");
+                if (!connection.isClosed()) {
+                    connection.close();
+                }
             } catch (SQLException e) {
-                throw new RuntimeException("Erreur lors de la fermeture de la connexion: " + e.getMessage(), e);
+                System.err.println("Erreur fermeture: " + e.getMessage());
             }
-        }
-    }
-
-n
-    public static void main(String[] args) {
-        DBConnection dbConnection = new DBConnection();
-        Connection conn = null;
-
-        try {
-            conn = dbConnection.getConnection();
-            System.out.println("✅ Connexion réussie à la base de données 'push_down' !");
-            System.out.println("Utilisateur: push_down_user");
-            System.out.println("Base de données: push_down");
-
-        } catch (Exception e) {
-            System.err.println("❌ Erreur de connexion: " + e.getMessage());
-        } finally {
-            dbConnection.closeConnection(conn);
         }
     }
 }
